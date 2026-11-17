@@ -1,7 +1,6 @@
 <script lang="ts">
+  import Mark from "$lib/Mark.svelte";
   import { animate, motionValue, type AnimationOptions } from "motion";
-  import BriefcaseIcon from "phosphor-svelte/lib/BriefcaseIcon";
-  import CodeIcon from "phosphor-svelte/lib/CodeIcon";
 
   const reduceMotion = () =>
     matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -13,12 +12,6 @@
     duration: 0.2,
     ease: [0.2, 0.8, 0.2, 1] as [number, number, number, number],
   };
-
-  const links = [
-    { name: "GitHub ↗", href: "https://github.com/thdxg" },
-    { name: "LinkedIn ↗", href: "https://linkedin.com/in/ethantlee" },
-    { name: "Resume", href: "/resume" },
-  ];
 
   const experience = [
     { title: "SWE intern, Tesla", year: 2026 },
@@ -192,113 +185,101 @@
 </script>
 
 <main>
-  <section class="ec-hero">
-    <h1>Ethan Lee</h1>
-    <p class="ec-hero-lede">Building things in terminal and web</p>
-    <div class="ec-hero-actions">
-      {#each links as link, i (link.href)}
-        {#if i > 0}<span aria-hidden="true">·</span>{/if}
-        <a
-          class="ec-link ec-link--quiet"
-          href={link.href}
-          target="_blank"
-          rel="external">{link.name}</a>
-      {/each}
-    </div>
+  <section class="hero">
+    <h1>
+      <Mark class="mark" />
+      <span class="sr-only">Ethan Lee</span>
+    </h1>
   </section>
 
-  <section class="ec-section">
-    <div class="ec-section-body ec-span">
-      <h2 class="section-label">
-        <BriefcaseIcon size={16} weight="light" aria-hidden="true" />
-        <span class="sr-only">Experience</span>
-      </h2>
+  <section class="section">
+    <h2 class="heading-italic">Experience</h2>
+    <div
+      class="timeline"
+      bind:this={timeline}
+      role="presentation"
+      onpointerdown={grab}
+      onpointermove={seek}
+      onpointerleave={release}>
+      <ul class="entries">
+        {#each experience as entry, i (entry.title)}
+          <li
+            class="entry"
+            style:opacity={fade(i)}
+            style:--band="{(at * experience.length - i) * 100}%">
+            <span class="entry-title">{entry.title}</span>
+          </li>
+        {/each}
+      </ul>
       <div
-        class="timeline"
-        bind:this={timeline}
-        role="presentation"
-        onpointerdown={grab}
-        onpointermove={seek}
-        onpointerleave={release}>
-        <ul class="entries">
-          {#each experience as entry, i (entry.title)}
-            <li
-              class="entry"
-              style:opacity={fade(i)}
-              style:--band="{(at * experience.length - i) * 100}%">
-              <span class="ec-entry-title">{entry.title}</span>
-            </li>
-          {/each}
-        </ul>
-        <div
-          class="track"
-          bind:this={track}
-          role="slider"
-          tabindex="0"
-          aria-label="Experience"
-          aria-orientation="vertical"
-          aria-valuemin={0}
-          aria-valuemax={experience.length - 1}
-          aria-valuenow={current}
-          aria-valuetext={experience[current].title}
-          onkeydown={step}>
-          <span class="marker" style:top="{at * 100}%"></span>
-          <span class="year" style:top="{at * 100}%" aria-hidden="true">
-            {#each String(experience[current].year) as digit, i (i)}
-              <span class="digit">
-                <span class="reel" style:--d={digit} use:roll={Number(digit)}>
-                  {#each DIGITS as n (n)}<span>{n}</span>{/each}
-                </span>
+        class="track"
+        bind:this={track}
+        role="slider"
+        tabindex="0"
+        aria-label="Experience"
+        aria-orientation="vertical"
+        aria-valuemin={0}
+        aria-valuemax={experience.length - 1}
+        aria-valuenow={current}
+        aria-valuetext={experience[current].title}
+        onkeydown={step}>
+        <span class="marker" style:top="{at * 100}%"></span>
+        <span class="year" style:top="{at * 100}%" aria-hidden="true">
+          {#each String(experience[current].year) as digit, i (i)}
+            <span class="digit">
+              <span class="reel" style:--d={digit} use:roll={Number(digit)}>
+                {#each DIGITS as n (n)}<span>{n}</span>{/each}
               </span>
-            {/each}
-          </span>
-        </div>
+            </span>
+          {/each}
+        </span>
       </div>
     </div>
   </section>
 
-  <section class="ec-section">
-    <div class="ec-section-body ec-span">
-      <h2 class="section-label">
-        <CodeIcon size={16} weight="light" aria-hidden="true" />
-        <span class="sr-only">Projects</span>
-      </h2>
-      <div class="projects">
-        <span class="highlight" bind:this={highlight} aria-hidden="true"></span>
-        <ul class="ec-entries" onmouseleave={hideHighlight}>
-          {#each projects as project (project.href)}
-            <li>
-              <a
-                class="ec-entry ec-entry-link"
-                href={project.href}
-                target="_blank"
-                rel="external"
-                onmouseenter={moveHighlight}
-                onfocus={moveHighlight}
-                onblur={hideHighlight}>
-                <span class="ec-entry-title">{project.name}</span>
-                <span class="ec-entry-desc">{project.desc}</span>
-              </a>
-            </li>
-          {/each}
-        </ul>
-      </div>
+  <section class="section">
+    <h2 class="heading-italic">Projects</h2>
+    <div class="projects">
+      <span class="highlight" bind:this={highlight} aria-hidden="true"></span>
+      <ul onmouseleave={hideHighlight}>
+        {#each projects as project (project.href)}
+          <li>
+            <a
+              class="project"
+              href={project.href}
+              target="_blank"
+              rel="external"
+              onmouseenter={moveHighlight}
+              onfocus={moveHighlight}
+              onblur={hideHighlight}>
+              <span class="project-name">{project.name}</span>
+              <span class="project-desc">{project.desc}</span>
+            </a>
+          </li>
+        {/each}
+      </ul>
     </div>
   </section>
 </main>
 
 <style>
-  /* Project descriptions in the system's small style (14/22). */
-  .ec-entry-desc {
-    font-size: 14px;
-    line-height: 22px;
-  }
-
-  /* Section labels are dim Phosphor icons above each section; the name stays
-     for screen readers. */
-  .ec-section-body > .section-label {
+  /* Intro: the mark, centered over the page. */
+  .hero {
     display: flex;
-    color: var(--inlay);
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-4);
+    padding-block: var(--space-16) var(--space-12);
+  }
+  @media (min-width: 720px) {
+    .hero {
+      padding-top: var(--space-24);
+    }
+  }
+  /* A small copy of the top bar's mark stands in for the name; the name
+     stays in the heading for screen readers. */
+  .hero :global(.mark) {
+    height: 24px;
   }
   .sr-only {
     position: absolute;
@@ -308,6 +289,12 @@
     clip-path: inset(50%);
     white-space: nowrap;
   }
+  .section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+    padding-block: var(--space-12) var(--space-16);
+  }
 
   /* Experience: a thin vertical timeline at the column's right edge, newest at
      the top. Pointing anywhere in it moves the marker along the line. */
@@ -315,8 +302,7 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr) var(--space-8);
     column-gap: var(--space-3);
-    height: 176px;
-    margin-right: calc(-1 * var(--space-4));
+    height: 192px;
     cursor: default;
   }
   .track {
@@ -351,8 +337,10 @@
   .year {
     position: absolute;
     right: calc(50% + var(--space-3));
+    font-family: var(--font-label);
     font-size: 12px;
     line-height: 16px;
+    letter-spacing: 0.1em;
     color: var(--ink-faint);
     font-variant-numeric: tabular-nums;
     transform: translateY(-50%);
@@ -393,24 +381,47 @@
     -webkit-background-clip: text;
     background-clip: text;
   }
-  .entry > .ec-entry-title {
+  .entry-title {
+    font-size: 20px;
+    line-height: 28px;
     color: transparent;
   }
 
-  /* A whole project row is the link, sized to its content so the highlight hugs it. */
-  .ec-entry-link {
-    width: fit-content;
-    margin: calc(-1 * var(--space-2)) calc(-1 * var(--space-3));
-    padding: var(--space-2) var(--space-3);
-    border-radius: var(--radius-sm);
-    text-decoration: none;
-  }
-
+  /* A project row: the name in serif, a muted line under it. The whole row
+     is the link, sized to its content so the highlight hugs it. */
   .projects {
     position: relative;
   }
   .projects > ul {
     position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .project {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    width: fit-content;
+    margin: calc(-1 * var(--space-2)) calc(-1 * var(--space-3));
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-sm);
+    color: inherit;
+    text-decoration: none;
+  }
+  .project-name {
+    font-size: 20px;
+    line-height: 28px;
+    color: var(--ink-bright);
+  }
+  .project-desc {
+    font-size: 16px;
+    line-height: 24px;
+    color: var(--ink-muted);
+    text-wrap: pretty;
   }
   .highlight {
     position: absolute;

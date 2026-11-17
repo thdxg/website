@@ -1,0 +1,44 @@
+/* Site look, layered over eyesclosed: a neutral dark page, Garamond for
+   reading, italic headings, and letter-spaced mono for anything you
+   click. Load after bundle.css. */
+@import url("https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..500;1,400..500&family=IBM+Plex+Mono:wght@400&display=swap");
+
+:root {
+  --page: #1b1b1b;
+  --surface: #242424;
+  --rule: #2e2e2e;
+  --rule-strong: #3a3a3a;
+  --ink-bright: #ffffff;
+  --ink-heading: #ffffff;
+  --ink: #e8e8e8;
+  --ink-muted: #a8a8a8;
+  --ink-faint: #7c7c7c;
+  --link: #ffffff;
+  --font-serif: "EB Garamond", Garamond, "Times New Roman", serif;
+  --font-label: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+.ec {
+  font-family: var(--font-serif);
+  font-size: 18px;
+  line-height: 28px;
+}
+
+/* Mono caps: nav links, meta, footer. */
+.caps {
+  font-family: var(--font-label);
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+/* Italic heading over each section. */
+.heading-italic {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 28px;
+  line-height: 34px;
+  color: var(--ink-heading);
+}
